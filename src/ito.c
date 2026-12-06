@@ -1,6 +1,5 @@
 #include <ito/ito.h>
 
-const char *ito_version(void) 
-{
-    return "0.1.0";
+const char *ito_version(void) {
+    return ITO_VERSION;
 }

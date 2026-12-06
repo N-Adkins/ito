@@ -28,7 +28,10 @@ set_target_properties(ito PROPERTIES
     C_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
 )
-target_compile_definitions(ito PRIVATE ITO_BUILDING)
+target_compile_definitions(ito PRIVATE
+    ITO_BUILDING
+    ITO_VERSION="${PROJECT_VERSION}"
+)
 if(BUILD_SHARED_LIBS)
     target_compile_definitions(ito PUBLIC ITO_SHARED)
     set_target_properties(ito PROPERTIES

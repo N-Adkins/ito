@@ -29,6 +29,9 @@ function(ito_add_unit_test name source)
     )
 
     target_link_libraries(${target_name} PRIVATE ito::ito unity)
+    target_compile_definitions(${target_name} PRIVATE
+        ITO_EXPECTED_VERSION="${PROJECT_VERSION}"
+    )
     target_include_directories(${target_name} PRIVATE
         "${PROJECT_SOURCE_DIR}/src"
     )

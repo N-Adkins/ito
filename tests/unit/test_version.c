@@ -6,7 +6,7 @@ void setUp(void) {}
 void tearDown(void) {}
 
 static void test_version(void) {
-    TEST_ASSERT_EQUAL_STRING("0.1.0", ito_version());
+    TEST_ASSERT_EQUAL_STRING(ITO_EXPECTED_VERSION, ito_version());
 }
 
 int main(void) {
