@@ -37,8 +37,10 @@ function(ito_add_unit_test name source)
     )
 
     ito_apply_warnings(${target_name})
+    ito_apply_clang_tidy(${target_name})
 
     add_test(NAME ${name} COMMAND ${target_name})
 endfunction()
 
 ito_add_unit_test(version unit/test_version.c)
+ito_add_unit_test(arena unit/test_arena.c)
