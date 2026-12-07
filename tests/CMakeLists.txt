@@ -39,6 +39,7 @@ function(ito_add_unit_test name source)
     )
     target_include_directories(${target_name} PRIVATE
         "${PROJECT_SOURCE_DIR}/src"
+        "${PROJECT_SOURCE_DIR}/tests"
     )
 
     ito_apply_warnings(${target_name})
@@ -78,4 +79,5 @@ endfunction()
 ito_add_c_api_test(c_api unit/test_c_api.c)
 ito_add_unit_test(arena unit/test_arena.cpp)
 ito_add_unit_test(defer unit/test_defer.cpp)
+ito_add_unit_test(dynarray unit/test_dynarray.cpp)
 ito_add_unit_test(slice unit/test_slice.cpp)
