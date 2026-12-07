@@ -12,33 +12,33 @@ namespace ito
 struct Allocator {
     ItoAllocator raw = {};
 
-    void *alloc_raw(usize size) const;
-    void *realloc_raw(void *ptr, usize old_size, usize new_size) const;
-    void free_raw(void *ptr, usize old_size) const;
+    void* alloc_raw(usize size) const;
+    void* realloc_raw(void* ptr, usize old_size, usize new_size) const;
+    void free_raw(void* ptr, usize old_size) const;
 
-    void *alloc_array_raw(usize count, usize elem_size) const;
-    void *calloc_raw(usize count, usize elem_size) const;
-    void *realloc_array_raw(void *ptr, usize old_count, usize new_count, usize elem_size) const;
+    void* alloc_array_raw(usize count, usize elem_size) const;
+    void* calloc_raw(usize count, usize elem_size) const;
+    void* realloc_array_raw(void* ptr, usize old_count, usize new_count, usize elem_size) const;
 
     template <typename T>
-    T *alloc() const
+    T* alloc() const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        return static_cast<T *>(alloc_raw(sizeof(T)));
+        return static_cast<T*>(alloc_raw(sizeof(T)));
     }
 
     template <typename T>
-    T *zalloc() const
+    T* zalloc() const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        return static_cast<T *>(calloc_raw(1, sizeof(T)));
+        return static_cast<T*>(calloc_raw(1, sizeof(T)));
     }
 
     template <typename T>
     Slice<T> alloc_slice(usize count) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        T *ptr = static_cast<T *>(alloc_array_raw(count, sizeof(T)));
+        T* ptr = static_cast<T*>(alloc_array_raw(count, sizeof(T)));
         if (ptr == nullptr) {
             return Slice<T>{};
         }
@@ -49,7 +49,7 @@ struct Allocator {
     Slice<T> calloc_slice(usize count) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        T *ptr = static_cast<T *>(calloc_raw(count, sizeof(T)));
+        T* ptr = static_cast<T*>(calloc_raw(count, sizeof(T)));
         if (ptr == nullptr) {
             return Slice<T>{};
         }
@@ -60,7 +60,7 @@ struct Allocator {
     Slice<T> realloc_slice(Slice<T> slice, usize new_count) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        T *ptr = static_cast<T *>(realloc_array_raw(slice.data, slice.count, new_count, sizeof(T)));
+        T* ptr = static_cast<T*>(realloc_array_raw(slice.data, slice.count, new_count, sizeof(T)));
         if (ptr == nullptr) {
             return Slice<T>{};
         }
@@ -68,7 +68,7 @@ struct Allocator {
     }
 
     template <typename T>
-    void free(T *ptr) const
+    void free(T* ptr) const
     {
         free_raw(ptr, sizeof(T));
     }
@@ -80,7 +80,7 @@ struct Allocator {
     }
 };
 
-extern "C" void *ito_default_realloc(void *userdata, void *ptr, usize old_size, usize new_size);
+extern "C" void* ito_default_realloc(void* userdata, void* ptr, usize old_size, usize new_size);
 Allocator libc_allocator();
 
 } // namespace ito

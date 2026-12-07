@@ -9,21 +9,21 @@ namespace ito
 
 template <typename T>
 struct Slice {
-    T *data = nullptr;
+    T* data = nullptr;
     usize count = 0;
 
-    T &operator[](usize index) const
+    T& operator[](usize index) const
     {
         ITO_ASSERT(index < count);
         return data[index];
     }
 
-    T *begin() const
+    T* begin() const
     {
         return data;
     }
 
-    T *end() const
+    T* end() const
     {
         return data != nullptr ? data + count : nullptr;
     }

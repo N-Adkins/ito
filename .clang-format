@@ -19,7 +19,7 @@ AllowShortLambdasOnASingleLine: All
 Macros:
   - 'defer=const auto _defer = x + [&]()'
 
-PointerAlignment: Right
+PointerAlignment: Left
 IndentPPDirectives: BeforeHash
 IndentCaseLabels: false
 

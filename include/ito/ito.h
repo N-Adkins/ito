@@ -24,13 +24,13 @@
 extern "C" {
 #endif
 
-ITO_API const char *ito_version(void);
+ITO_API const char* ito_version(void);
 
-typedef void *(*ItoReallocPFN)(void *userdata, void *ptr, size_t old_size, size_t new_size);
+typedef void* (*ItoReallocPFN)(void* userdata, void* ptr, size_t old_size, size_t new_size);
 
 typedef struct {
     ItoReallocPFN realloc_pfn;
-    void *userdata;
+    void* userdata;
 } ItoAllocator;
 
 typedef struct {

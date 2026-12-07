@@ -21,9 +21,9 @@ struct MockAllocState {
 
 extern "C" {
 
-static void *mock_realloc(void *userdata, void *ptr, usize old_size, usize new_size)
+static void* mock_realloc(void* userdata, void* ptr, usize old_size, usize new_size)
 {
-    MockAllocState *state = static_cast<MockAllocState *>(userdata);
+    MockAllocState* state = static_cast<MockAllocState*>(userdata);
 
     if (new_size == 0) {
         if (ptr != nullptr) {
@@ -38,7 +38,7 @@ static void *mock_realloc(void *userdata, void *ptr, usize old_size, usize new_s
         return nullptr;
     }
 
-    void *res = ito_default_realloc(nullptr, ptr, old_size, new_size);
+    void* res = ito_default_realloc(nullptr, ptr, old_size, new_size);
     if (res != nullptr) {
         if (ptr == nullptr) {
             state->alloc_count++;
@@ -51,7 +51,7 @@ static void *mock_realloc(void *userdata, void *ptr, usize old_size, usize new_s
 }
 } // extern "C"
 
-Allocator make_mock_allocator(MockAllocState *state)
+Allocator make_mock_allocator(MockAllocState* state)
 {
     return Allocator{
         .raw =
@@ -92,8 +92,8 @@ TEST_CASE("arena basic alloc, zalloc, and slice")
         CHECK(arena.calloc_raw(4, 0, alignof(i32)) == nullptr);
         CHECK(state.alloc_count == 0);
 
-        i32 *a = arena.alloc<i32>();
-        i32 *b = arena.zalloc<i32>();
+        i32* a = arena.alloc<i32>();
+        i32* b = arena.zalloc<i32>();
         REQUIRE(a != nullptr);
         REQUIRE(b != nullptr);
         CHECK(a != b);
@@ -131,12 +131,12 @@ TEST_CASE("arena alignment")
         Arena arena = Arena::create(make_mock_allocator(&state), 512);
         defer { arena.destroy(); };
 
-        u8 *b1 = arena.alloc<u8>();
-        u32 *val32 = arena.alloc<u32>();
-        u8 *b2 = arena.alloc<u8>();
-        u64 *val64 = arena.alloc<u64>();
-        u8 *b3 = arena.alloc<u8>();
-        max_align_t *ma = arena.alloc<max_align_t>();
+        u8* b1 = arena.alloc<u8>();
+        u32* val32 = arena.alloc<u32>();
+        u8* b2 = arena.alloc<u8>();
+        u64* val64 = arena.alloc<u64>();
+        u8* b3 = arena.alloc<u8>();
+        max_align_t* ma = arena.alloc<max_align_t>();
 
         REQUIRE(b1 != nullptr);
         REQUIRE(val32 != nullptr);
@@ -172,7 +172,7 @@ TEST_CASE("arena multiple blocks")
         Arena arena = Arena::create(make_mock_allocator(&state), 64);
         defer { arena.destroy(); };
 
-        u64 *ptrs[32];
+        u64* ptrs[32];
         for (usize i = 0; i < 32; i++) {
             ptrs[i] = arena.alloc<u64>();
             REQUIRE(ptrs[i] != nullptr);
@@ -197,17 +197,17 @@ TEST_CASE("arena oversized allocation")
         Arena arena = Arena::create(make_mock_allocator(&state), 64);
         defer { arena.destroy(); };
 
-        u32 *small_before = arena.alloc<u32>();
+        u32* small_before = arena.alloc<u32>();
         REQUIRE(small_before != nullptr);
         *small_before = 0x12345678u;
 
-        u8 *big = static_cast<u8 *>(arena.alloc_raw(256, alignof(max_align_t)));
+        u8* big = static_cast<u8*>(arena.alloc_raw(256, alignof(max_align_t)));
         REQUIRE(big != nullptr);
         CHECK(reinterpret_cast<uptr>(big) % alignof(max_align_t) == 0);
         memset(big, 0x5A, 256);
 
         usize allocs_after_big = state.alloc_count;
-        u32 *small_after = arena.alloc<u32>();
+        u32* small_after = arena.alloc<u32>();
         REQUIRE(small_after != nullptr);
         *small_after = 0x87654321u;
 
@@ -230,11 +230,11 @@ TEST_CASE("arena OOM returns null")
         Arena arena = Arena::create(make_mock_allocator(&state), 64);
         defer { arena.destroy(); };
 
-        u64 *first = arena.alloc<u64>();
+        u64* first = arena.alloc<u64>();
         REQUIRE(first != nullptr);
         *first = 0xCAFEBABEULL;
 
-        void *failed = arena.alloc_raw(128, alignof(max_align_t));
+        void* failed = arena.alloc_raw(128, alignof(max_align_t));
         CHECK(failed == nullptr);
         CHECK(*first == 0xCAFEBABEULL);
     }
@@ -263,7 +263,7 @@ TEST_CASE("arena reset")
         CHECK(arena.head->used == 0);
 
         usize allocs_before = state.alloc_count;
-        u64 *reused = arena.zalloc<u64>();
+        u64* reused = arena.zalloc<u64>();
         REQUIRE(reused != nullptr);
         CHECK(*reused == 0);
         CHECK(state.alloc_count == allocs_before);

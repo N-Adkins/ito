@@ -4,7 +4,7 @@
 
 extern "C" {
 
-const char *ito_version(void)
+const char* ito_version(void)
 {
     return ITO_VERSION;
 }

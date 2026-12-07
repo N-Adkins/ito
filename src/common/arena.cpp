@@ -25,13 +25,13 @@ usize align_up(usize value, usize align)
     return value + pad;
 }
 
-void free_block_list(Allocator allocator, ArenaBlock *head)
+void free_block_list(Allocator allocator, ArenaBlock* head)
 {
     ITO_ASSERT(allocator.raw.realloc_pfn != nullptr);
 
-    ArenaBlock *iter = head;
+    ArenaBlock* iter = head;
     while (iter != nullptr) {
-        ArenaBlock *next = iter->next;
+        ArenaBlock* next = iter->next;
         allocator.free_raw(iter, sizeof(ArenaBlock) + iter->capacity);
         iter = next;
     }
@@ -69,7 +69,7 @@ void Arena::reset()
     head->used = 0;
 }
 
-void *Arena::alloc_raw(usize size, usize align)
+void* Arena::alloc_raw(usize size, usize align)
 {
     if (size == 0) {
         return nullptr;
@@ -85,7 +85,7 @@ void *Arena::alloc_raw(usize size, usize align)
     if (head != nullptr) {
         usize aligned = align_up(head->used, align);
         if (aligned <= head->capacity && size <= head->capacity - aligned) {
-            void *ptr = head->data + aligned;
+            void* ptr = head->data + aligned;
             head->used = aligned + size;
             return ptr;
         }
@@ -96,12 +96,12 @@ void *Arena::alloc_raw(usize size, usize align)
         return nullptr;
     }
 
-    u8 *raw = static_cast<u8 *>(allocator.alloc_raw(sizeof(ArenaBlock) + capacity));
+    u8* raw = static_cast<u8*>(allocator.alloc_raw(sizeof(ArenaBlock) + capacity));
     if (raw == nullptr) {
         return nullptr;
     }
 
-    ArenaBlock *block = reinterpret_cast<ArenaBlock *>(raw);
+    ArenaBlock* block = reinterpret_cast<ArenaBlock*>(raw);
     block->data = raw + sizeof(ArenaBlock);
     block->capacity = capacity;
     block->used = size;
@@ -117,7 +117,7 @@ void *Arena::alloc_raw(usize size, usize align)
     return block->data;
 }
 
-void *Arena::calloc_raw(usize count, usize elem_size, usize align)
+void* Arena::calloc_raw(usize count, usize elem_size, usize align)
 {
     if (count == 0 || elem_size == 0) {
         return nullptr;
@@ -128,7 +128,7 @@ void *Arena::calloc_raw(usize count, usize elem_size, usize align)
     }
 
     usize total = count * elem_size;
-    void *ptr = alloc_raw(total, align);
+    void* ptr = alloc_raw(total, align);
     if (ptr != nullptr) {
         memset(ptr, 0, total);
     }
