@@ -1,34 +1,39 @@
+include(CheckCXXCompilerFlag)
 include(FetchContent)
 
 FetchContent_Declare(
-    unity
-    GIT_REPOSITORY https://github.com/ThrowTheSwitch/Unity.git
-    GIT_TAG v2.6.1
+    doctest
+    GIT_REPOSITORY https://github.com/doctest/doctest.git
+    GIT_TAG v2.4.12
     GIT_SHALLOW TRUE
 )
 
-set(UNITY_EXTENSION_FIXTURE OFF CACHE BOOL "" FORCE)
-set(UNITY_EXTENSION_MEMORY OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(unity)
+set(DOCTEST_WITH_TESTS OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(doctest)
 
-target_compile_definitions(unity PUBLIC UNITY_INCLUDE_DOUBLE)
-get_target_property(UNITY_INCLUDES unity INTERFACE_INCLUDE_DIRECTORIES)
-if(UNITY_INCLUDES)
-    set_target_properties(unity PROPERTIES
-        INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${UNITY_INCLUDES}"
-    )
-endif()
+check_cxx_compiler_flag(-Wno-c2y-extensions ITO_HAS_WNO_C2Y_EXTENSIONS)
+
+foreach(doctest_target IN ITEMS doctest doctest_with_main)
+    if(TARGET ${doctest_target})
+        get_target_property(DOCTEST_INCLUDES ${doctest_target} INTERFACE_INCLUDE_DIRECTORIES)
+        if(DOCTEST_INCLUDES)
+            set_target_properties(${doctest_target} PROPERTIES
+                INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${DOCTEST_INCLUDES}"
+            )
+        endif()
+    endif()
+endforeach()
 
 function(ito_add_unit_test name source)
     set(target_name "ito_test_${name}")
 
     add_executable(${target_name} ${source})
-    target_compile_features(${target_name} PRIVATE c_std_17)
+    target_compile_features(${target_name} PRIVATE cxx_std_20)
     set_target_properties(${target_name} PROPERTIES
-        C_EXTENSIONS OFF
+        CXX_EXTENSIONS OFF
     )
 
-    target_link_libraries(${target_name} PRIVATE ito::ito unity)
+    target_link_libraries(${target_name} PRIVATE ito::ito doctest::doctest_with_main)
     target_compile_definitions(${target_name} PRIVATE
         ITO_EXPECTED_VERSION="${PROJECT_VERSION}"
     )
@@ -37,10 +42,40 @@ function(ito_add_unit_test name source)
     )
 
     ito_apply_warnings(${target_name})
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        # doctest v2.4.12 includes <ciso646> under Clang, which emits a C++20 #warning on libstdc++ 15+
+        target_compile_options(${target_name} PRIVATE -Wno-cpp)
+    endif()
+    if(ITO_HAS_WNO_C2Y_EXTENSIONS)
+        target_compile_options(${target_name} PRIVATE -Wno-c2y-extensions)
+    endif()
     ito_apply_clang_tidy(${target_name})
 
     add_test(NAME ${name} COMMAND ${target_name})
 endfunction()
 
-ito_add_unit_test(version unit/test_version.c)
-ito_add_unit_test(arena unit/test_arena.c)
+function(ito_add_c_api_test name source)
+    set(target_name "ito_test_${name}")
+
+    add_executable(${target_name} ${source})
+    target_compile_features(${target_name} PRIVATE c_std_17)
+    set_target_properties(${target_name} PROPERTIES
+        C_EXTENSIONS OFF
+        LINKER_LANGUAGE C
+    )
+
+    target_link_libraries(${target_name} PRIVATE ito::ito)
+    target_compile_definitions(${target_name} PRIVATE
+        ITO_EXPECTED_VERSION="${PROJECT_VERSION}"
+    )
+
+    ito_apply_warnings(${target_name})
+    ito_apply_clang_tidy(${target_name})
+
+    add_test(NAME ${name} COMMAND ${target_name})
+endfunction()
+
+ito_add_c_api_test(c_api unit/test_c_api.c)
+ito_add_unit_test(arena unit/test_arena.cpp)
+ito_add_unit_test(defer unit/test_defer.cpp)
+ito_add_unit_test(slice unit/test_slice.cpp)

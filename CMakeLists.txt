@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(ito
     VERSION 0.1.0
-    LANGUAGES C
+    LANGUAGES CXX C
 )
 
 include(GNUInstallDirs)
@@ -18,25 +18,37 @@ option(ITO_INSTALL "Generate install targets" ${PROJECT_IS_TOP_LEVEL})
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 file(GLOB_RECURSE ITO_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
 )
 
 add_library(ito ${ITO_SOURCES})
 add_library(ito::ito ALIAS ito)
 
-target_compile_features(ito PUBLIC c_std_17)
+target_compile_features(ito PRIVATE cxx_std_20)
 set_target_properties(ito PROPERTIES
-    C_EXTENSIONS OFF
+    CXX_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
+    LINKER_LANGUAGE C
 )
+
+# no-std stuff
+set(CMAKE_CXX_IMPLICIT_LINK_LIBRARIES "")
+if(MSVC)
+    target_compile_options(ito PRIVATE /EHs-c- /GR- /Zc:threadSafeInit-)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(ito PRIVATE -fno-exceptions -fno-rtti -fno-threadsafe-statics)
+endif()
+
 target_compile_definitions(ito PRIVATE
     ITO_BUILDING
     ITO_VERSION="${PROJECT_VERSION}"
 )
+
 if(BUILD_SHARED_LIBS)
     target_compile_definitions(ito PUBLIC ITO_SHARED)
     set_target_properties(ito PROPERTIES
         C_VISIBILITY_PRESET hidden
+        CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
     )
 endif()
@@ -59,7 +71,7 @@ function(ito_apply_warnings target)
         if(ITO_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE /WX)
         endif()
-    elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${target} PRIVATE
             -Wall
             -Wextra
@@ -67,8 +79,10 @@ function(ito_apply_warnings target)
             -Wshadow
             -Wconversion
             -Wdouble-promotion
-            -Wstrict-prototypes
-            -Wmissing-prototypes
+            $<$<COMPILE_LANGUAGE:C>:-Wstrict-prototypes>
+            $<$<COMPILE_LANGUAGE:C>:-Wmissing-prototypes>
+            $<$<COMPILE_LANGUAGE:CXX>:-Wnon-virtual-dtor>
+            $<$<COMPILE_LANGUAGE:CXX>:-Woverloaded-virtual>
         )
         if(ITO_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
@@ -90,6 +104,7 @@ function(ito_apply_clang_tidy target)
     if(ITO_ENABLE_CLANG_TIDY)
         set_target_properties(${target} PROPERTIES
             C_CLANG_TIDY "${ITO_CLANG_TIDY_CMD}"
+            CXX_CLANG_TIDY "${ITO_CLANG_TIDY_CMD}"
         )
     endif()
 endfunction()
@@ -99,7 +114,7 @@ ito_apply_clang_tidy(ito)
 if(ITO_ENABLE_SANITIZERS)
     if(MSVC)
         target_compile_options(ito PUBLIC /fsanitize=address)
-    elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(ito PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
         target_link_options(ito PUBLIC -fsanitize=address,undefined)
     endif()
@@ -152,21 +167,22 @@ if(PROJECT_IS_TOP_LEVEL)
     if(ITO_CLANG_FORMAT_EXE)
         file(GLOB_RECURSE ITO_FORMAT_FILES CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h"
-            "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
-            "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/*.hpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.hpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.c"
         )
 
         add_custom_target(format
             COMMAND ${ITO_CLANG_FORMAT_EXE} -i -style=file ${ITO_FORMAT_FILES}
-            COMMENT "Formatting C sources with clang-format"
+            COMMENT "Formatting sources with clang-format"
             VERBATIM
         )
 
         add_custom_target(format-check
             COMMAND ${ITO_CLANG_FORMAT_EXE} --dry-run --Werror -style=file ${ITO_FORMAT_FILES}
-            COMMENT "Checking C formatting with clang-format"
+            COMMENT "Checking formatting with clang-format"
             VERBATIM
         )
     endif()

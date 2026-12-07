@@ -1,5 +1,5 @@
 ---
-Language: C
+Language: Cpp
 BasedOnStyle: LLVM
 
 IndentWidth: 4
@@ -8,10 +8,16 @@ UseTab: Never
 ColumnLimit: 100
 
 BreakBeforeBraces: Linux
+BreakTemplateDeclarations: Yes
 AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: All
+
+# hardcoded because it was formatting defer macro invocations like this: defer\n{\n}
+Macros:
+  - 'defer=const auto _defer = x + [&]()'
 
 PointerAlignment: Right
 IndentPPDirectives: BeforeHash
