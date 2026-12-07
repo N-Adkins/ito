@@ -80,7 +80,7 @@ TEST_CASE("arena create and destroy empty")
     CHECK(state.free_count == 0);
 }
 
-TEST_CASE("arena basic alloc, zalloc, and array")
+TEST_CASE("arena basic alloc, zalloc, and slice")
 {
     MockAllocState state = {};
     {
@@ -104,7 +104,7 @@ TEST_CASE("arena basic alloc, zalloc, and array")
         CHECK(*a == 12345);
         CHECK(*b == -99);
 
-        Slice<u64> arr = arena.alloc_array<u64>(8);
+        Slice<u64> arr = arena.alloc_slice<u64>(8);
         REQUIRE(arr.data != nullptr);
         CHECK(arr.count == 8);
         for (usize i = 0; i < arr.count; i++) {
@@ -115,7 +115,7 @@ TEST_CASE("arena basic alloc, zalloc, and array")
             CHECK(arr[i] == (i + 1) * 100ULL);
         }
 
-        Slice<u64> empty = arena.alloc_array<u64>(0);
+        Slice<u64> empty = arena.alloc_slice<u64>(0);
         CHECK(empty.data == nullptr);
         CHECK(empty.is_empty());
     }

@@ -35,7 +35,7 @@ struct Allocator {
     }
 
     template <typename T>
-    Slice<T> alloc_array(usize count) const
+    Slice<T> alloc_slice(usize count) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
         T *ptr = static_cast<T *>(alloc_array_raw(count, sizeof(T)));
@@ -46,7 +46,7 @@ struct Allocator {
     }
 
     template <typename T>
-    Slice<T> calloc_array(usize count) const
+    Slice<T> calloc_slice(usize count) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
         T *ptr = static_cast<T *>(calloc_raw(count, sizeof(T)));
@@ -57,7 +57,7 @@ struct Allocator {
     }
 
     template <typename T>
-    Slice<T> realloc_array(Slice<T> slice, usize new_count) const
+    Slice<T> realloc_slice(Slice<T> slice, usize new_count) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
         T *ptr = static_cast<T *>(realloc_array_raw(slice.data, slice.count, new_count, sizeof(T)));
@@ -74,7 +74,7 @@ struct Allocator {
     }
 
     template <typename T>
-    void free_array(Slice<T> slice) const
+    void free_slice(Slice<T> slice) const
     {
         free_raw(slice.data, slice.count * sizeof(T));
     }

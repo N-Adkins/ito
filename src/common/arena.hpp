@@ -40,7 +40,7 @@ struct Arena {
     }
 
     template <typename T>
-    Slice<T> alloc_array(usize count)
+    Slice<T> alloc_slice(usize count)
     {
         static_assert(alignof(T) <= alignof(max_align_t));
         T *ptr = static_cast<T *>(calloc_raw(count, sizeof(T), alignof(T)));

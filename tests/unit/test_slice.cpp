@@ -45,29 +45,29 @@ TEST_CASE("slice basics, range-for, and subslice")
     CHECK(cs[1] == 99);
 }
 
-TEST_CASE("allocator array functions return and take slices")
+TEST_CASE("allocator slice functions return and take slices")
 {
     Allocator alloc = libc_allocator();
 
-    Slice<u32> s = alloc.calloc_array<u32>(4);
+    Slice<u32> s = alloc.calloc_slice<u32>(4);
     REQUIRE(s.data != nullptr);
     CHECK(s.count == 4);
-    defer { alloc.free_array(s); };
+    defer { alloc.free_slice(s); };
 
     for (usize i = 0; i < s.count; i++) {
         CHECK(s[i] == 0);
         s[i] = static_cast<u32>(i + 1);
     }
 
-    Slice<u32> grown = alloc.realloc_array(s, 8);
+    Slice<u32> grown = alloc.realloc_slice(s, 8);
     REQUIRE(grown.data != nullptr);
     s = grown;
     CHECK(s.count == 8);
     CHECK(s[0] == 1);
     CHECK(s[3] == 4);
 
-    Slice<u32> empty = alloc.alloc_array<u32>(0);
+    Slice<u32> empty = alloc.alloc_slice<u32>(0);
     CHECK(empty.data == nullptr);
     CHECK(empty.is_empty());
-    alloc.free_array(empty);
+    alloc.free_slice(empty);
 }
