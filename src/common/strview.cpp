@@ -6,16 +6,52 @@
 namespace ito
 {
 
+template <>
+StrView StrView ::from_slice(Slice<const u8> slice)
+{
+    return StrView{
+        .raw = reinterpret_cast<const char*>(slice.data),
+        .len = slice.len,
+    };
+}
+
+template <>
+StrView StrView ::from_slice(Slice<u8> slice)
+{
+    return StrView{
+        .raw = reinterpret_cast<const char*>(slice.data),
+        .len = slice.len,
+    };
+}
+
+template <>
+StrView StrView ::from_slice(Slice<const char> slice)
+{
+    return StrView{
+        .raw = slice.data,
+        .len = slice.len,
+    };
+}
+
+template <>
+StrView StrView ::from_slice(Slice<char> slice)
+{
+    return StrView{
+        .raw = slice.data,
+        .len = slice.len,
+    };
+}
+
 Slice<const char> StrView::chars() const
 {
-    return Slice<const char>{.data = raw, .count = len};
+    return Slice<const char>{.data = raw, .len = len};
 }
 
 Slice<const u8> StrView::bytes() const
 {
     return Slice<const u8>{
         .data = reinterpret_cast<const u8*>(raw),
-        .count = len,
+        .len = len,
     };
 }
 

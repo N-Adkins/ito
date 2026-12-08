@@ -36,8 +36,8 @@ TEST_CASE("strview empty, literal, indexing, and views")
 
     Slice<const char> chars = s.chars();
     Slice<const u8> bytes = s.bytes();
-    CHECK(chars.count == 6);
-    CHECK(bytes.count == 6);
+    CHECK(chars.len == 6);
+    CHECK(bytes.len == 6);
     CHECK(chars[0] == 't');
     CHECK(bytes[0] == static_cast<u8>('t'));
 

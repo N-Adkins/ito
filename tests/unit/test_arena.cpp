@@ -52,12 +52,12 @@ TEST_CASE("arena basic alloc, zalloc, and array")
 
         Slice<u64> arr = arena.alloc_slice<u64>(8);
         REQUIRE(arr.data != nullptr);
-        CHECK(arr.count == 8);
-        for (usize i = 0; i < arr.count; i++) {
+        CHECK(arr.len == 8);
+        for (usize i = 0; i < arr.len; i++) {
             CHECK(arr[i] == 0);
             arr[i] = (i + 1) * 100ULL;
         }
-        for (usize i = 0; i < arr.count; i++) {
+        for (usize i = 0; i < arr.len; i++) {
             CHECK(arr[i] == (i + 1) * 100ULL);
         }
 

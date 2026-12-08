@@ -17,6 +17,10 @@ struct StrView {
         return StrView{.raw = s, .len = N - 1};
     }
 
+    // specialized for Slice<const char>, Slice<char>, Slice<const u8>, and Slice<u8>
+    template <typename T>
+    static StrView from_slice(Slice<T> slice);
+
     Slice<const char> chars() const;
     Slice<const u8> bytes() const;
 

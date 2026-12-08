@@ -10,11 +10,17 @@ namespace ito
 template <typename T>
 struct Slice {
     T* data = nullptr;
-    usize count = 0;
+    usize len = 0;
+
+    template <usize N>
+    static inline Slice<T> from_array(T (&arr)[N])
+    {
+        return Slice<T>{.data = arr, .len = N};
+    }
 
     T& operator[](usize index) const
     {
-        ITO_ASSERT(index < count);
+        ITO_ASSERT(index < len);
         return data[index];
     }
 
@@ -25,20 +31,20 @@ struct Slice {
 
     T* end() const
     {
-        return data != nullptr ? data + count : nullptr;
+        return data != nullptr ? data + len : nullptr;
     }
 
     bool is_empty() const
     {
-        return count == 0;
+        return len == 0;
     }
 
-    Slice<T> subslice(usize start, usize len) const
+    Slice<T> subslice(usize start, usize sub_len) const
     {
-        ITO_ASSERT(start <= count && len <= count - start);
+        ITO_ASSERT(start <= len && sub_len <= len - start);
         return Slice<T>{
             .data = data != nullptr ? data + start : nullptr,
-            .count = len,
+            .len = sub_len,
         };
     }
 
@@ -46,16 +52,10 @@ struct Slice {
     {
         return Slice<const T>{
             .data = data,
-            .count = count,
+            .len = len,
         };
     }
 };
-
-template <typename T, usize N>
-inline Slice<T> slice_from_array(T (&arr)[N])
-{
-    return Slice<T>{.data = arr, .count = N};
-}
 
 } // namespace ito
 

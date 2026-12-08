@@ -20,8 +20,8 @@ TEST_CASE("slice basics, range-for, and subslice")
     CHECK(visited == 0);
 
     i32 raw[5] = {10, 20, 30, 40, 50};
-    Slice<i32> s = slice_from_array(raw);
-    CHECK(s.count == 5);
+    auto s = Slice<i32>::from_array(raw);
+    CHECK(s.len == 5);
     CHECK(!s.is_empty());
     CHECK(s[0] == 10);
     CHECK(s[4] == 50);
@@ -33,7 +33,7 @@ TEST_CASE("slice basics, range-for, and subslice")
     CHECK(sum == 150);
 
     Slice<i32> mid = s.subslice(1, 3);
-    CHECK(mid.count == 3);
+    CHECK(mid.len == 3);
     CHECK(mid[0] == 20);
     CHECK(mid[2] == 40);
 
@@ -41,7 +41,7 @@ TEST_CASE("slice basics, range-for, and subslice")
     CHECK(s[2] == 99);
 
     Slice<const i32> cs = mid.as_const();
-    CHECK(cs.count == 3);
+    CHECK(cs.len == 3);
     CHECK(cs[1] == 99);
 }
 
@@ -51,10 +51,10 @@ TEST_CASE("allocator slice functions return and take slices")
 
     Slice<u32> s = alloc.calloc_slice<u32>(4);
     REQUIRE(s.data != nullptr);
-    CHECK(s.count == 4);
+    CHECK(s.len == 4);
     defer { alloc.free_slice(s); };
 
-    for (usize i = 0; i < s.count; i++) {
+    for (usize i = 0; i < s.len; i++) {
         CHECK(s[i] == 0);
         s[i] = static_cast<u32>(i + 1);
     }
@@ -62,7 +62,7 @@ TEST_CASE("allocator slice functions return and take slices")
     Slice<u32> grown = alloc.realloc_slice(s, 8);
     REQUIRE(grown.data != nullptr);
     s = grown;
-    CHECK(s.count == 8);
+    CHECK(s.len == 8);
     CHECK(s[0] == 1);
     CHECK(s[3] == 4);
 

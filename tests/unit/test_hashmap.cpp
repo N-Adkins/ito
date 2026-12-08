@@ -84,10 +84,10 @@ TEST_CASE("hashmap empty, insert, overwrite, get, find, and iteration")
         CHECK(count == 3);
         CHECK(sum == 51);
 
-        usize cap = map.buckets.count;
+        usize cap = map.buckets.len;
         map.clear();
         CHECK(map.is_empty());
-        CHECK(map.buckets.count == cap);
+        CHECK(map.buckets.len == cap);
         CHECK(!map.contains(k_proc));
     }
 
@@ -107,7 +107,7 @@ TEST_CASE("hashmap growth and rehashing")
         }
 
         CHECK(map.size == 100);
-        CHECK(map.buckets.count >= 128);
+        CHECK(map.buckets.len >= 128);
 
         for (u32 i = 0; i < 100; i++) {
             u64 val = 0;
@@ -175,12 +175,12 @@ TEST_CASE("hashmap OOM preserves existing entries")
         for (u32 i = 0; i < 11; i++) {
             REQUIRE(map.insert(i, i + 100));
         }
-        CHECK(map.buckets.count == 16);
+        CHECK(map.buckets.len == 16);
 
         // 12th entry triggers OOM
         CHECK(!map.insert(11, 111));
         CHECK(map.size == 11);
-        CHECK(map.buckets.count == 16);
+        CHECK(map.buckets.len == 16);
 
         for (u32 i = 0; i < 11; i++) {
             u32 val = 0;

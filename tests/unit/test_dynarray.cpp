@@ -70,7 +70,7 @@ TEST_CASE("dynarray push, growth, get, pop, last, clear, and iteration")
         CHECK(arr.last() == 380);
 
         Slice<const u64> s = arr.as_const_slice();
-        CHECK(s.count == 39);
+        CHECK(s.len == 39);
         CHECK(s[38] == 380);
 
         usize cap_before_clear = arr.capacity;
@@ -102,7 +102,7 @@ TEST_CASE("dynarray reserve, append, and self-aliasing")
         CHECK(arr[16] == 1);
 
         i32 extra[3] = {100, 200, 300};
-        REQUIRE(arr.append(slice_from_array(extra).as_const()));
+        REQUIRE(arr.append(Slice<i32>::from_array(extra).as_const()));
         CHECK(arr.size == 20);
         CHECK(arr[17] == 100);
         CHECK(arr[19] == 300);

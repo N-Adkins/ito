@@ -35,36 +35,36 @@ struct Allocator {
     }
 
     template <typename T>
-    Slice<T> alloc_slice(usize count) const
+    Slice<T> alloc_slice(usize len) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        T* ptr = static_cast<T*>(alloc_array_raw(count, sizeof(T)));
+        T* ptr = static_cast<T*>(alloc_array_raw(len, sizeof(T)));
         if (ptr == nullptr) {
             return Slice<T>{};
         }
-        return Slice<T>{.data = ptr, .count = count};
+        return Slice<T>{.data = ptr, .len = len};
     }
 
     template <typename T>
-    Slice<T> calloc_slice(usize count) const
+    Slice<T> calloc_slice(usize len) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        T* ptr = static_cast<T*>(calloc_raw(count, sizeof(T)));
+        T* ptr = static_cast<T*>(calloc_raw(len, sizeof(T)));
         if (ptr == nullptr) {
             return Slice<T>{};
         }
-        return Slice<T>{.data = ptr, .count = count};
+        return Slice<T>{.data = ptr, .len = len};
     }
 
     template <typename T>
-    Slice<T> realloc_slice(Slice<T> slice, usize new_count) const
+    Slice<T> realloc_slice(Slice<T> slice, usize len) const
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        T* ptr = static_cast<T*>(realloc_array_raw(slice.data, slice.count, new_count, sizeof(T)));
+        T* ptr = static_cast<T*>(realloc_array_raw(slice.data, slice.len, len, sizeof(T)));
         if (ptr == nullptr) {
             return Slice<T>{};
         }
-        return Slice<T>{.data = ptr, .count = new_count};
+        return Slice<T>{.data = ptr, .len = len};
     }
 
     template <typename T>
@@ -76,7 +76,7 @@ struct Allocator {
     template <typename T>
     void free_slice(Slice<T> slice) const
     {
-        free_raw(slice.data, slice.count * sizeof(T));
+        free_raw(slice.data, slice.len * sizeof(T));
     }
 };
 

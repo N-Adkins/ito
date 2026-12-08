@@ -114,7 +114,7 @@ struct HashMap {
     void clear()
     {
         if (buckets.data != nullptr) {
-            memset(buckets.data, 0, buckets.count * sizeof(Bucket));
+            memset(buckets.data, 0, buckets.len * sizeof(Bucket));
         }
         size = 0;
     }
@@ -127,7 +127,7 @@ struct HashMap {
     Iterator begin() const
     {
         Bucket* start = buckets.data;
-        Bucket* stop = buckets.data != nullptr ? buckets.data + buckets.count : nullptr;
+        Bucket* stop = buckets.data != nullptr ? buckets.data + buckets.len : nullptr;
         Iterator it = {.ptr = start, .end = stop};
         it.skip_empty();
         return it;
@@ -135,7 +135,7 @@ struct HashMap {
 
     Iterator end() const
     {
-        Bucket* stop = buckets.data != nullptr ? buckets.data + buckets.count : nullptr;
+        Bucket* stop = buckets.data != nullptr ? buckets.data + buckets.len : nullptr;
         return Iterator{.ptr = stop, .end = stop};
     }
 
@@ -145,7 +145,7 @@ struct HashMap {
             return true;
         }
 
-        usize new_cap = buckets.count == 0 ? 16 : buckets.count;
+        usize new_cap = buckets.len == 0 ? 16 : buckets.len;
         while (min_entries > max_load(new_cap)) {
             if (new_cap > SIZE_MAX / 2) {
                 return false;
@@ -153,7 +153,7 @@ struct HashMap {
             new_cap *= 2;
         }
 
-        if (new_cap <= buckets.count) {
+        if (new_cap <= buckets.len) {
             return true;
         }
 
@@ -162,13 +162,13 @@ struct HashMap {
 
     bool insert(const K& key, const V& value)
     {
-        if (buckets.count == 0 || size >= max_load(buckets.count)) {
-            if (buckets.count > SIZE_MAX / 2) {
+        if (buckets.len == 0 || size >= max_load(buckets.len)) {
+            if (buckets.len > SIZE_MAX / 2) {
                 return false;
             }
             K key_copy = key;
             V val_copy = value;
-            usize new_cap = buckets.count == 0 ? 16 : buckets.count * 2;
+            usize new_cap = buckets.len == 0 ? 16 : buckets.len * 2;
             if (!rehash(new_cap)) {
                 return false;
             }
@@ -187,9 +187,9 @@ struct HashMap {
         }
 
         u64 h = compute_hash(key);
-        usize mask = buckets.count - 1;
+        usize mask = buckets.len - 1;
         usize idx = h & mask;
-        for (usize probed = 0; probed < buckets.count && buckets[idx].hash != 0; probed++) {
+        for (usize probed = 0; probed < buckets.len && buckets[idx].hash != 0; probed++) {
             if (buckets[idx].hash == h && buckets[idx].key == key) {
                 return &buckets[idx].value;
             }
@@ -225,9 +225,9 @@ struct HashMap {
         // so there's no tombstone buckets
 
         u64 h = compute_hash(key);
-        usize mask = buckets.count - 1;
+        usize mask = buckets.len - 1;
         usize idx = h & mask;
-        for (usize probed = 0; probed < buckets.count && buckets[idx].hash != 0; probed++) {
+        for (usize probed = 0; probed < buckets.len && buckets[idx].hash != 0; probed++) {
             if (buckets[idx].hash == h && buckets[idx].key == key) {
                 usize hole = idx;
                 usize next = (hole + 1) & mask;
@@ -294,10 +294,10 @@ struct HashMap {
 
     void insert_no_grow(const K& key, const V& value)
     {
-        ITO_ASSERT(size < buckets.count);
+        ITO_ASSERT(size < buckets.len);
 
         u64 h = compute_hash(key);
-        usize mask = buckets.count - 1;
+        usize mask = buckets.len - 1;
         usize idx = h & mask;
         while (buckets[idx].hash != 0) {
             if (buckets[idx].hash == h && buckets[idx].key == key) {

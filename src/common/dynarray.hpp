@@ -21,7 +21,7 @@ struct DynArray {
     {
         if (items != nullptr) {
             ITO_ASSERT(alloc.raw.realloc_pfn != nullptr);
-            alloc.free_slice(Slice<T>{.data = items, .count = capacity});
+            alloc.free_slice(Slice<T>{.data = items, .len = capacity});
             items = nullptr;
             size = 0;
             capacity = 0;
@@ -40,12 +40,12 @@ struct DynArray {
 
     Slice<T> as_slice() const
     {
-        return Slice<T>{.data = items, .count = size};
+        return Slice<T>{.data = items, .len = size};
     }
 
     Slice<const T> as_const_slice() const
     {
-        return Slice<const T>{.data = items, .count = size};
+        return Slice<const T>{.data = items, .len = size};
     }
 
     T& operator[](usize index) const
@@ -101,13 +101,13 @@ struct DynArray {
             new_cap *= 2;
         }
 
-        Slice<T> next = alloc.realloc_slice(Slice<T>{.data = items, .count = capacity}, new_cap);
+        Slice<T> next = alloc.realloc_slice(Slice<T>{.data = items, .len = capacity}, new_cap);
         if (next.data == nullptr) {
             return false;
         }
 
         items = next.data;
-        capacity = next.count;
+        capacity = next.len;
         return true;
     }
 
@@ -134,10 +134,10 @@ struct DynArray {
 
     bool append(Slice<const T> other)
     {
-        if (other.count == 0) {
+        if (other.len == 0) {
             return true;
         }
-        if (size > SIZE_MAX - other.count) {
+        if (size > SIZE_MAX - other.len) {
             return false;
         }
 
@@ -153,13 +153,13 @@ struct DynArray {
             }
         }
 
-        if (!reserve(size + other.count)) {
+        if (!reserve(size + other.len)) {
             return false;
         }
 
         const T* src_ptr = aliases_self ? items + alias_offset : other.data;
-        memcpy(items + size, src_ptr, other.count * sizeof(T));
-        size += other.count;
+        memcpy(items + size, src_ptr, other.len * sizeof(T));
+        size += other.len;
         return true;
     }
 };

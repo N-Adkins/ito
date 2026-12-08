@@ -40,14 +40,14 @@ struct Arena {
     }
 
     template <typename T>
-    Slice<T> alloc_slice(usize count)
+    Slice<T> alloc_slice(usize len)
     {
         static_assert(alignof(T) <= alignof(max_align_t));
-        T* ptr = static_cast<T*>(calloc_raw(count, sizeof(T), alignof(T)));
+        T* ptr = static_cast<T*>(calloc_raw(len, sizeof(T), alignof(T)));
         if (ptr == nullptr) {
             return Slice<T>{};
         }
-        return Slice<T>{.data = ptr, .count = count};
+        return Slice<T>{.data = ptr, .len = len};
     }
 
     static Arena create(Allocator allocator, usize block_size = 0);
