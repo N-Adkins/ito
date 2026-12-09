@@ -7,6 +7,11 @@
 namespace ito
 {
 
+// helpers to help use string views in format functions
+// use like: printf("String view: " ITO_SV_FMT "\n", ITO_SV_ARG(string_view));
+#define ITO_SV_FMT "%.*s"
+#define ITO_SV_ARG(sv) static_cast<int>((sv).len), ((sv).raw != nullptr ? (sv).raw : "")
+
 struct StrView {
     const char* raw = nullptr;
     usize len = 0;

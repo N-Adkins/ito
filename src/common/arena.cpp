@@ -2,6 +2,7 @@
 #include "common/alloc.hpp"
 #include "common/assert.hpp"
 
+#include <stdio.h>
 #include <string.h>
 
 namespace ito
@@ -134,6 +135,42 @@ void* Arena::calloc_raw(usize count, usize elem_size, usize align)
     }
 
     return ptr;
+}
+
+StrView Arena::vfmt(const char* format, va_list args)
+{
+    ITO_ASSERT(format != nullptr);
+
+    va_list copy;
+    va_copy(copy, args);
+    int needed = vsnprintf(nullptr, 0, format, copy);
+    va_end(copy);
+
+    if (needed < 0) {
+        return StrView{};
+    }
+
+    usize len = static_cast<usize>(needed);
+    char* buf = static_cast<char*>(alloc_raw(len + 1, alignof(char)));
+    if (buf == nullptr) {
+        return StrView{};
+    }
+
+    int written = vsnprintf(buf, len + 1, format, args);
+    if (written < 0) {
+        return StrView{};
+    }
+
+    return StrView{.raw = buf, .len = len};
+}
+
+StrView Arena::fmt(const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    StrView res = vfmt(format, args);
+    va_end(args);
+    return res;
 }
 
 } // namespace ito

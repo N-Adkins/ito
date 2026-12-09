@@ -218,3 +218,29 @@ TEST_CASE("arena reset")
     CHECK(mock.live_bytes == 0);
     CHECK(mock.alloc_count == mock.free_count);
 }
+
+TEST_CASE("arena fmt")
+{
+    MockAllocator mock = {};
+    {
+        Arena arena = Arena::create(mock.allocator(), 64);
+        defer { arena.destroy(); };
+
+        StrView name = StrView::from_literal("thing");
+        StrView msg = arena.fmt("transient '" ITO_SV_FMT "' used after yield on line %d",
+                                ITO_SV_ARG(name), 42);
+        CHECK(msg == StrView::from_literal("transient 'thing' used after yield on line 42"));
+        CHECK(msg.raw[msg.len] == '\0');
+
+        StrView empty_sv = {};
+        StrView empty_msg = arena.fmt("[" ITO_SV_FMT "]", ITO_SV_ARG(empty_sv));
+        CHECK(empty_msg == StrView::from_literal("[]"));
+
+        StrView blank = arena.fmt("%s", "");
+        CHECK(blank.is_empty());
+        CHECK(blank.raw != nullptr);
+    }
+
+    CHECK(mock.live_bytes == 0);
+    CHECK(mock.alloc_count == mock.free_count);
+}

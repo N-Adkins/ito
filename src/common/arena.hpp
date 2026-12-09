@@ -2,8 +2,12 @@
 #define ITO_COMMON_ARENA_HPP
 
 #include "common/alloc.hpp"
+#include "common/compiler.hpp"
 #include "common/slice.hpp"
+#include "common/strview.hpp"
 #include "common/types.hpp"
+
+#include <stdarg.h>
 
 namespace ito
 {
@@ -53,6 +57,9 @@ struct Arena {
     static Arena create(Allocator allocator, usize block_size = 0);
     void destroy();
     void reset();
+
+    StrView vfmt(const char* format, va_list args) ITO_PRINTF_ATTRIB(2, 0);
+    StrView fmt(const char* format, ...) ITO_PRINTF_ATTRIB(2, 3);
 };
 
 } // namespace ito
