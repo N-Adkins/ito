@@ -39,6 +39,11 @@ struct Slice {
         return len == 0;
     }
 
+    bool is_null() const
+    {
+        return data == nullptr;
+    }
+
     Slice<T> subslice(usize start, usize sub_len) const
     {
         ITO_ASSERT(start <= len && sub_len <= len - start);

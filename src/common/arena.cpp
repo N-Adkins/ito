@@ -137,6 +137,20 @@ void* Arena::calloc_raw(usize count, usize elem_size, usize align)
     return ptr;
 }
 
+StrView Arena::dupe_str(StrView str)
+{
+    ITO_ASSERT(!str.is_null());
+
+    char* raw = static_cast<char*>(alloc_raw(str.len));
+    if (!raw) {
+        return {};
+    }
+
+    memcpy(raw, str.raw, str.len);
+
+    return {.raw = raw, .len = str.len};
+}
+
 StrView Arena::vfmt(const char* format, va_list args)
 {
     ITO_ASSERT(format != nullptr);

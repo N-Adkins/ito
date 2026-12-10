@@ -35,6 +35,7 @@ struct StrView {
     const char* begin() const;
     const char* end() const;
     bool is_empty() const;
+    bool is_null() const;
 
     StrView subview(usize start, usize sub_len) const;
     StrView subview(usize start) const;

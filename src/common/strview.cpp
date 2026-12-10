@@ -86,6 +86,11 @@ bool StrView::is_empty() const
     return len == 0;
 }
 
+bool StrView::is_null() const
+{
+    return raw == nullptr;
+}
+
 StrView StrView::subview(usize start, usize sub_len) const
 {
     ITO_ASSERT(start <= len && sub_len <= len - start);

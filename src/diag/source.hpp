@@ -13,6 +13,7 @@ struct SourceSpan {
     u32 start = 0;
     u32 end = 0;
 
+    // sentinel value, currently mainly for diagnostic reasons
     static constexpr SourceSpan none()
     {
         return SourceSpan{.start = UINT32_MAX, .end = 0};
