@@ -40,9 +40,9 @@ struct Allocator {
         static_assert(alignof(T) <= alignof(max_align_t));
         T* ptr = static_cast<T*>(alloc_array_raw(len, sizeof(T)));
         if (ptr == nullptr) {
-            return Slice<T>{};
+            return {};
         }
-        return Slice<T>{.data = ptr, .len = len};
+        return {.data = ptr, .len = len};
     }
 
     template <typename T>
@@ -51,9 +51,9 @@ struct Allocator {
         static_assert(alignof(T) <= alignof(max_align_t));
         T* ptr = static_cast<T*>(calloc_raw(len, sizeof(T)));
         if (ptr == nullptr) {
-            return Slice<T>{};
+            return {};
         }
-        return Slice<T>{.data = ptr, .len = len};
+        return {.data = ptr, .len = len};
     }
 
     template <typename T>
@@ -62,9 +62,9 @@ struct Allocator {
         static_assert(alignof(T) <= alignof(max_align_t));
         T* ptr = static_cast<T*>(realloc_array_raw(slice.data, slice.len, len, sizeof(T)));
         if (ptr == nullptr) {
-            return Slice<T>{};
+            return {};
         }
-        return Slice<T>{.data = ptr, .len = len};
+        return {.data = ptr, .len = len};
     }
 
     template <typename T>
