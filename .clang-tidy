@@ -18,5 +18,10 @@ Checks: >
   readability-suspicious-call-argument,
 WarningsAsErrors: ''
 HeaderFilterRegex: '.*/(include|src)/.*'
+ExtraArgs:
+  - -Xclang
+  - -analyzer-config
+  - -Xclang
+  - c++-container-inlining=true
 CheckOptions: []
 ...
