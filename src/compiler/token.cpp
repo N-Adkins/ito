@@ -10,12 +10,30 @@ static constexpr StrView TOKEN_KIND_NAMES[] = {
 
 StrView Token::text(const SourceMap& sources) const
 {
-    if (synthetic && kind == TokenKind::Semicolon) {
-        // artificially inserted semicolon on newline,
-        // cleaner to call it that
-        return StrView::from_literal("newline");
+    switch (kind) {
+    case TokenKind::Ident:
+    case TokenKind::Int:
+    case TokenKind::Float:
+    case TokenKind::String:
+        if (span.is_valid()) {
+            return sources.read_span(span);
+        }
+        break;
+    case TokenKind::Invalid:
+        if (span.is_valid() && span.start < span.end) {
+            return sources.read_span(span);
+        }
+        break;
+    case TokenKind::Semicolon:
+        if (synthetic) {
+            return StrView::from_literal("<newline>");
+        }
+        break;
+    default:
+        break;
     }
-    return sources.read_span(span);
+
+    return token_kind_name(kind);
 }
 
 StrView token_kind_name(TokenKind kind)

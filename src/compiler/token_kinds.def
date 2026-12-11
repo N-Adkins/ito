@@ -7,11 +7,11 @@
 #endif
 
 ITO_TOKEN(Invalid, "<invalid>")
-ITO_TOKEN(Eof, "end of file")
-ITO_TOKEN(Ident, "identifier")
-ITO_TOKEN(Int, "integer literal")
-ITO_TOKEN(Float, "float literal")
-ITO_TOKEN(String, "string literal")
+ITO_TOKEN(Eof, "<eof>")
+ITO_TOKEN(Ident, "<identifier>")
+ITO_TOKEN(Int, "<int lit>")
+ITO_TOKEN(Float, "<float lit>")
+ITO_TOKEN(String, "<string lit>")
 
 ITO_KEYWORD(KwImport, "import")
 ITO_KEYWORD(KwAs, "as")
