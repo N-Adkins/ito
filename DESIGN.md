@@ -106,6 +106,16 @@ proc spawn_example() Thread {
 // Basically the main idea is just that proc functions have the main functionality while the thread functions
 // should compose them in a clean way
 
+// toying with the idea of multiple return (not a true tuple type, more like go or odin)
+// kind of like this. They'll need to be destructed immediately.
+proc test() (i32, bool) {
+    thing, other_thing := test(); // this kinda idea
+    return test() // probably allow returns without binding.
+    
+    //also maybe for functions with 2+ args you can auto populate the fields like this:
+    thing_with_3_fields(test(), 2);
+}
+
 ```
 
 Ideally this should be two passes on the compiler for speed

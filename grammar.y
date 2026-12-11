@@ -155,6 +155,7 @@ param
 opt_ret_type
     : /* empty */
     | type
+    | '(' type_list ')'
     ;
 
 type
@@ -185,7 +186,7 @@ stmt
     | for_stmt ';'
     | match_stmt ';'
     | KW_RETURN ';'
-    | KW_RETURN expr ';'
+    | KW_RETURN expr_list ';'
     | KW_YIELD ';'
     | KW_YIELD expr ';'
     | KW_BREAK ';'
@@ -197,21 +198,37 @@ stmt
     ;
 
 var_decl
-    : IDENT COLON_EQ expr
-    | IDENT ':' type '=' expr
-    | IDENT ':' type
+    : typed_var_list '=' expr_list
+    | typed_var_list
     ;
 
+typed_var_list
+    : IDENT ':' type
+    | typed_var_list ',' IDENT ':' type
+    ;
+
+/*
+ * this will be enforced by sema:
+ * lhs of := must be idents
+ * lhs of = must be assignable lvalues
+ * multi-return calls must be destructured here (or forwarded directly through return / call arguments)
+ */
 assign_stmt
-    : postfix_no_brace assign_op expr
+    : postfix_no_brace compound_assign_op expr
+    | postfix_list COLON_EQ expr_list
+    | postfix_list '=' expr_list
     ;
 
-assign_op
-    : '='
-    | PLUS_EQ
+compound_assign_op
+    : PLUS_EQ
     | MINUS_EQ
     | STAR_EQ
     | SLASH_EQ
+    ;
+
+postfix_list
+    : postfix_no_brace
+    | postfix_list ',' postfix_no_brace
     ;
 
 expr_stmt
@@ -329,12 +346,12 @@ postfix_no_brace
 
 arg_list
     : /* empty */
-    | args
+    | expr_list
     ;
 
-args
+expr_list
     : expr
-    | args ',' expr
+    | expr_list ',' expr
     ;
 
 primary_expr
