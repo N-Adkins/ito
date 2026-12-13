@@ -1,6 +1,7 @@
 #include <ito/ito.h>
 
 #include "common/alloc.hpp"
+#include "common/io.hpp"
 
 extern "C" {
 
@@ -13,6 +14,10 @@ ItoConfig ito_config_default(void)
 {
     return ItoConfig{
         .allocator = ito::libc_allocator().raw,
+        .io = ito::libc_io().raw,
+        .max_source_file_bytes = 64 * 1024 * 1024,
+        .max_errors = 100,
+        .max_warnings = 100,
     };
 }
 

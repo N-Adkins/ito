@@ -33,11 +33,38 @@ typedef struct {
     void* userdata;
 } ItoAllocator;
 
+typedef enum ItoIOError {
+    ITO_IO_OK,
+    ITO_IO_NOT_FOUND,
+    ITO_IO_PERMISSION_DENIED,
+    ITO_IO_OPEN_FAILED,
+    ITO_IO_READ_FAILED,
+    ITO_IO_OUT_OF_MEMORY,
+    ITO_IO_TOO_LARGE,
+    ITO_IO_INVALID_CALLBACK
+} ItoIOError;
+
+typedef ItoIOError (*ItoOpenReadPFN)(void* userdata, const char* path, void** file);
+typedef ItoIOError (*ItoReadPFN)(void* userdata, void* file, void* buffer, size_t capacity,
+                                 size_t* bytes_read);
+typedef void (*ItoClosePFN)(void* userdata, void* file);
+
+typedef struct {
+    ItoOpenReadPFN open_read_pfn;
+    ItoReadPFN read_pfn;
+    ItoClosePFN close_pfn;
+    void* userdata;
+} ItoIO;
+
 typedef struct {
     ItoAllocator allocator;
+    ItoIO io;
+    uint32_t max_source_file_bytes; // default 64MB
+    uint32_t max_errors;
+    uint32_t max_warnings;
 } ItoConfig;
 
-// Uses libc allocator implementation
+// Uses libc implementation for allocator and io
 ITO_API ItoConfig ito_config_default(void);
 
 #ifdef __cplusplus

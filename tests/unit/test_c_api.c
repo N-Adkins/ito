@@ -19,7 +19,13 @@ int main(void)
     check(strcmp(ver, ITO_EXPECTED_VERSION) == 0, "version matches");
 
     ItoConfig cfg = ito_config_default();
+    check(cfg.max_errors == 100, "default error limit");
+    check(cfg.max_warnings == 100, "default warning limit");
     check(cfg.allocator.realloc_pfn != NULL, "default allocator realloc_pfn != NULL");
+
+    check(cfg.io.open_read_pfn != NULL, "default io opens files");
+    check(cfg.io.read_pfn != NULL, "default io reads files");
+    check(cfg.io.close_pfn != NULL, "default io closes files");
 
     void* ptr = cfg.allocator.realloc_pfn(cfg.allocator.userdata, NULL, 0, 64);
     check(ptr != NULL, "default allocator allocates");

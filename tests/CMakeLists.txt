@@ -81,6 +81,27 @@ ito_add_unit_test(arena unit/test_arena.cpp)
 ito_add_unit_test(defer unit/test_defer.cpp)
 ito_add_unit_test(dynarray unit/test_dynarray.cpp)
 ito_add_unit_test(hashmap unit/test_hashmap.cpp)
+ito_add_unit_test(io unit/test_io.cpp)
+ito_add_unit_test(lexer unit/test_lexer.cpp)
+ito_add_unit_test(render unit/test_render.cpp)
 ito_add_unit_test(slice unit/test_slice.cpp)
 ito_add_unit_test(source unit/test_source.cpp)
 ito_add_unit_test(strview unit/test_strview.cpp)
+
+add_executable(ito_test_integration integration/runner.cpp)
+target_compile_features(ito_test_integration PRIVATE cxx_std_20)
+target_include_directories(ito_test_integration PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(ito_test_integration PRIVATE ito::ito)
+ito_apply_warnings(ito_test_integration)
+ito_apply_clang_tidy(ito_test_integration)
+
+file(GLOB_RECURSE programs CONFIGURE_DEPENDS
+    RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/integration"
+    "${CMAKE_CURRENT_SOURCE_DIR}/integration/*.ito"
+)
+foreach(program IN LISTS programs)
+    string(REGEX REPLACE "\\.ito$" "" name "${program}")
+    add_test(NAME "integration/${name}" COMMAND ito_test_integration "${program}"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/integration")
+    set_tests_properties("integration/${name}" PROPERTIES LABELS integration TIMEOUT 15)
+endforeach()

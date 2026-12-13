@@ -1,0 +1,106 @@
+import std.io { print }
+
+const WIN_BONUS: i32 = 10
+const MAX_POINTS: i32 = 1_000_000
+
+enum ScoreError {
+    UnknownPlayer(string),
+    InvalidScore(i32),
+    DuplicateName(string),
+}
+
+struct Player {
+    name: string
+    points: i32 = 0
+    wins: i32 = 0
+}
+
+struct Board {
+    players: {string: *Player} = {}
+    rounds: i32 = 0
+}
+
+proc Board.register(mut self, name: string) else ScoreError {
+    if self.players.contains(name) {
+        fail ScoreError.DuplicateName(name)
+    }
+    self.players[name] = &Player { name: name }
+}
+
+proc Board.record(mut self, name: string, points: i32, won: bool = false) else ScoreError {
+    if points < 0 || points > MAX_POINTS {
+        fail ScoreError.InvalidScore(points)
+    }
+
+    player := self.players.get(name) else {
+        fail ScoreError.UnknownPlayer(name)
+    }
+
+    player.points += points
+    if won {
+        player.wins += 1
+        player.points += WIN_BONUS
+    }
+}
+
+proc Board.leader(self) *Player? {
+    best: *Player? = null
+    for name, player in self.players {
+        if current := best {
+            if player.points > current.points {
+                best = player
+            }
+        } else {
+            best = player
+        }
+    }
+    return best
+}
+
+proc Board.snapshot(self) {string: i32} {
+    result: {string: i32} = {}
+    for name, player in self.players {
+        result[name] = player.points
+    }
+    return result
+}
+
+proc Board.report(self, previous: {string: i32}) {
+    print("Round ${self.rounds}")
+    for name, player in self.players {
+        delta := player.points - previous.get_or(name, 0)
+        print("${name}: ${player.points} (+${delta})")
+    }
+    if winner := self.leader() {
+        print("Leader: ${winner.name} — ${winner.wins} wins")
+    }
+}
+
+proc tournament() else ScoreError {
+    board := Board {}
+    names := ["Alice", "Bob", "Zoë"]
+    for name in names {
+        board.register(name) else fail
+    }
+
+    while board.rounds < 12 {
+        previous := board.snapshot()
+        board.rounds += 1
+        for i, name in names {
+            points := (board.rounds * 13 + i * 7) % 100
+            board.record(name, points, i == board.rounds % 3) else fail
+        }
+        board.report(previous)
+    }
+}
+
+proc main() {
+    tournament() else err {
+        match err {
+            ScoreError.UnknownPlayer(name) => print("No player named ${name}")
+            ScoreError.InvalidScore(score) => print("Invalid score ${score}")
+            ScoreError.DuplicateName(name) => print("Already registered: ${name}")
+        }
+        return
+    }
+}

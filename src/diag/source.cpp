@@ -17,26 +17,32 @@ void SourceMap::destroy()
     files.destroy();
 }
 
+bool SourceMap::next_offset(u32* offset) const
+{
+    if (files.is_empty()) {
+        *offset = 0;
+        return true;
+    }
+    const SourceFile& last = files.last();
+    const usize end = last.offset + last.src.len;
+    if (end >= UINT32_MAX) {
+        return false;
+    }
+    *offset = static_cast<u32>(end + 1);
+    return true;
+}
+
 bool SourceMap::add_file(StrView path, StrView src, u32* out_offset)
 {
-    usize next_offset = 0;
-    if (!files.is_empty()) {
-        const SourceFile& last = files.last();
-        usize last_end = static_cast<usize>(last.offset) + last.src.len;
-        if (last_end >= UINT32_MAX) {
-            return false;
-        }
-        next_offset = last_end + 1;
-    }
-
-    if (src.len > UINT32_MAX - next_offset) {
+    u32 offset = 0;
+    if (!next_offset(&offset) || src.len > UINT32_MAX - offset) {
         return false;
     }
 
     SourceFile file = {
         .src = src,
         .path = path,
-        .offset = static_cast<u32>(next_offset),
+        .offset = offset,
     };
     if (!files.push(file)) {
         return false;

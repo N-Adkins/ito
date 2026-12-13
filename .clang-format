@@ -6,6 +6,8 @@ IndentWidth: 4
 TabWidth: 4
 UseTab: Never
 ColumnLimit: 100
+FixNamespaceComments: true
+ShortNamespaceLines: 0
 
 BreakBeforeBraces: Linux
 BreakTemplateDeclarations: Yes

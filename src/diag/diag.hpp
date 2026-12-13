@@ -4,6 +4,7 @@
 #include "common/arena.hpp"
 #include "common/dynarray.hpp"
 #include "common/strview.hpp"
+#include "compiler/state.hpp"
 #include "diag/source.hpp"
 
 namespace ito
@@ -52,6 +53,11 @@ struct DiagBuilder {
 // should also be noted that this is NOT thread safe
 
 struct DiagEngine {
+    CompileState* state = nullptr;
+    u32 error_count = 0;
+    u32 warning_count = 0;
+    u32 error_limit = 0;
+    u32 warning_limit = 0;
     Allocator alloc = {};
     Arena arena;
     DynArray<DiagInfo> diags;
@@ -59,13 +65,15 @@ struct DiagEngine {
     // used by builder
     DynArray<StrView> note_scratch;
 
-    static DiagEngine create(Allocator alloc);
+    static DiagEngine create(CompileState& state, const ItoConfig& config = ito_config_default());
     void destroy();
 
     DiagBuilder warning(const char* format, ...) ITO_PRINTF_ATTRIB(2, 3);
     DiagBuilder error(const char* format, ...) ITO_PRINTF_ATTRIB(2, 3);
 
+    StrView format_message(const char* format, va_list args) ITO_PRINTF_ATTRIB(2, 0);
     bool has_error() const;
+    bool suppressed(DiagSeverity severity) const;
 };
 
 } // namespace ito

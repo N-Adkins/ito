@@ -1,0 +1,102 @@
+import std.io { print }
+
+const RED: u8 = 0x01
+const BLUE: u8 = 0b10
+
+struct Vec2 {
+    x: f32
+    y: f32
+}
+
+operator +(a: Vec2, b: Vec2) Vec2 {
+    return { x: a.x + b.x, y: a.y + b.y }
+}
+
+operator *(v: Vec2, scale: f32) Vec2 {
+    return { x: v.x * scale, y: v.y * scale }
+}
+
+struct Runner {
+    name: string
+    team: u8
+    position: Vec2 = { x: 0.0, y: 0.0 }
+    velocity: Vec2
+    running: bool = false
+}
+
+proc team_name(team: u8) string {
+    if team == RED {
+        return "red"
+    }
+    return "blue"
+}
+
+proc describe(name: string, point: Vec2) string {
+    return "${name} at (${point.x}, ${point.y})"
+}
+
+thread Runner.run(self: *Runner, finish: f32) string {
+    self.running = true
+    defer {
+        self.running = false
+    }
+
+    while self.position.x + 1.0e-5 < finish {
+        self.position += self.velocity * 0.5
+        yield
+    }
+    return self.name
+}
+
+thread countdown(ticks: i32) {
+    remaining := ticks
+    while remaining > 0 {
+        remaining -= 1
+        yield
+    }
+}
+
+enum Finish {
+    Winner(string),
+    Timeout,
+}
+
+thread heat(a: *Runner, b: *Runner) Finish {
+    return race {
+        a.run(100.0) => Finish.Winner
+        b.run(100.0) => Finish.Winner
+        countdown(50) => Finish.Timeout
+    }
+}
+
+thread prepare(team: u8, name: string, pace: f32) *Runner {
+    await countdown(2)
+    runner := &Runner {
+        name: name,
+        team: team,
+        velocity: { x: pace, y: 0.0 },
+    }
+
+    print("Ready: ${describe("${team_name(team)}: ${name}", Vec2 { x: 0.0, y: 0.0 })}")
+    return runner
+}
+
+thread meet() {
+    a, b := join {
+        prepare(RED, "Ana", 5.0)
+        prepare(BLUE, "Pablo", 6.0)
+    }
+
+    task: Thread(Finish) = spawn heat(a, b)
+    print("Racing!")
+    result := await task
+    match result {
+        Finish.Winner(name) => print("Winner: ${name}")
+        Finish.Timeout => print("Time's up")
+    }
+}
+
+thread main() {
+    defer print("Finished")
+    await meet()
+}

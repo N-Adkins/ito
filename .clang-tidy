@@ -23,5 +23,6 @@ ExtraArgs:
   - -analyzer-config
   - -Xclang
   - c++-container-inlining=true
-CheckOptions: []
+CheckOptions:
+  performance-enum-size.EnumIgnoreList: 'ItoIOError'
 ...

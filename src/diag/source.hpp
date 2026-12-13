@@ -38,6 +38,8 @@ struct SourceMap {
     static SourceMap create(Allocator alloc);
     void destroy();
 
+    bool next_offset(u32* offset) const;
+
     // leaves a 1-byte null terminator gap between files
     bool add_file(StrView path, StrView src, u32* out_offset = nullptr);
 

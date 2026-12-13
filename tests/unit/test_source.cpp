@@ -111,3 +111,18 @@ TEST_CASE("source map find file")
     CHECK(mock.live_bytes == 0);
     CHECK(mock.alloc_count == mock.free_count);
 }
+
+TEST_CASE("source map reserves the last offset for EOF")
+{
+    SourceMap map = SourceMap::create(libc_allocator());
+    defer { map.destroy(); };
+
+    u32 offset = 0;
+    REQUIRE(map.add_file({}, {.raw = nullptr, .len = UINT32_MAX - 1}));
+    REQUIRE(map.next_offset(&offset));
+    CHECK(offset == UINT32_MAX);
+    CHECK_FALSE(map.add_file({}, StrView::from_literal("x")));
+    REQUIRE(map.add_file({}, {}));
+    CHECK_FALSE(map.next_offset(&offset));
+    CHECK_FALSE(map.add_file({}, {}));
+}
