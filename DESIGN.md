@@ -38,7 +38,7 @@ initialized_value: StructType = {
 
 // here's a lot of the concurrency-native features I plan to have
 
-// "normal" function, can't call thread functions or yield.
+// "normal" function, can spawn but cannot suspend.
 // considered almost "atomic" since it is guaranteed to run
 // to completion without being yielded (unless externally by host maybe?)
 proc thing(arg: f32) f32 {
@@ -70,37 +70,41 @@ thread ok_threaded_thing() {
     use_thing(stored_thing) // ok!
 }
 
+// await marks a suspending call. race and join suspend on their own.
+enum PatrolResult {
+    Finished,
+    Spotted(Entity),
+    Timeout,
+}
+
 thread race_example(e: Entity, route: [Vec3]) {
-    spotted: Entity? = null
-    
-    // launches all statements (maybe enforced as just calls? of thread functions)
-    // concurrently. stops when any of them return!
-    race {
-        patrol(e, route) // loops
-        spotted = watch_for_player(e) // returns player if spotted (just a dummy example)
+    // first to finish wins. its return value becomes the variant payload.
+    result := race {
+        patrol(e, route)    => PatrolResult.Finished
+        watch_for_player(e) => PatrolResult.Spotted
+        sleep(30.0)         => PatrolResult.Timeout
     }
 
-    // at this point, one of the two has finished. so we can check if a player was spotted
-    if target := spotted { // unwrap syntax (probably will be changed, target is "Entity" type here rather than "Entity?")
-        thing(target)
+    match result {
+        PatrolResult.Finished        => rest(e)
+        PatrolResult.Spotted(target) => await chase(e, target)
+        PatrolResult.Timeout         => await return_home(e)
     }
 }
 
-thread join_example() {
-    // launches all statements concurrently, pauses parent until they ALL return
-    join {
-        short_func()
-        medium_func()
-        long_func()
+thread join_example(e: Entity, target: Entity) {
+    // waits for all calls and returns their results in source order.
+    path, weapon := join {
+        find_path(e, target)
+        select_weapon(e, target)
     }
-    // took however "long_func" took at this point
+
+    equip(e, weapon)
+    await follow_path(e, path)
 }
 
-proc spawn_example() Thread {
-    // non-suspending way to launch a thread function, with a "thread" handle that has methods
-    // like "is_done(), cancel(), join(), etc"
-    // because it's non-suspending, proc functions can use this!
-    return spawn join_example()
+proc spawn_example(e: Entity, target: Entity) Thread {
+    return spawn join_example(e, target)
 }
 
 // Basically the main idea is just that proc functions have the main functionality while the thread functions

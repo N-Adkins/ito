@@ -12,7 +12,7 @@
 %token KW_IMPORT KW_AS KW_CONST KW_STRUCT KW_ENUM KW_PROC KW_THREAD
 %token KW_IF KW_ELSE KW_WHILE KW_FOR KW_IN KW_MATCH
 %token KW_RETURN KW_YIELD KW_BREAK KW_CONTINUE KW_DEFER
-%token KW_RACE KW_JOIN KW_SPAWN
+%token KW_RACE KW_JOIN KW_SPAWN KW_AWAIT
 %token KW_TRUE KW_FALSE KW_NULL
 %token COLON_EQ ARROW PLUS_EQ MINUS_EQ STAR_EQ SLASH_EQ
 %token EQ_EQ BANG_EQ LT_EQ GT_EQ AND_AND OR_OR
@@ -169,11 +169,12 @@ base_type
     ;
 
 block
-    : '{' opt_terms stmt_list '}'
+    : '{' opt_terms '}'
+    | '{' opt_terms stmt_list '}'
     ;
 
 stmt_list
-    : /* empty */
+    : stmt opt_terms
     | stmt_list stmt opt_terms
     ;
 
@@ -192,8 +193,6 @@ stmt
     | KW_BREAK ';'
     | KW_CONTINUE ';'
     | KW_DEFER block ';'
-    | KW_RACE block ';'
-    | KW_JOIN block ';'
     | block ';'
     ;
 
@@ -307,6 +306,7 @@ expr
     | '!' expr %prec UNARY
     | '-' expr %prec UNARY
     | KW_SPAWN expr %prec UNARY
+    | KW_AWAIT expr %prec UNARY
     | postfix_expr
     ;
 
@@ -327,6 +327,7 @@ expr_no_brace
     | '!' expr %prec UNARY
     | '-' expr %prec UNARY
     | KW_SPAWN expr %prec UNARY
+    | KW_AWAIT expr %prec UNARY
     | postfix_no_brace
     ;
 
@@ -369,6 +370,18 @@ primary_no_brace
     | KW_NULL
     | '(' expr ')'
     | array_lit
+    | KW_JOIN block
+    | KW_RACE block
+    | KW_RACE '{' opt_terms race_arms '}'
+    ;
+
+race_arms
+    : race_arm
+    | race_arms race_arm
+    ;
+
+race_arm
+    : expr_no_brace ARROW IDENT '.' IDENT arm_sep
     ;
 
 array_lit
