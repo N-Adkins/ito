@@ -15,6 +15,10 @@ StrView Token::text(const SourceMap& sources) const
     case TokenKind::Int:
     case TokenKind::Float:
     case TokenKind::String:
+    case TokenKind::Char:
+    case TokenKind::StringHead:
+    case TokenKind::StringMid:
+    case TokenKind::StringTail:
         if (span.is_valid()) {
             return sources.read_span(span);
         }
