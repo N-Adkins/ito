@@ -87,9 +87,8 @@ thread meet() {
         prepare(BLUE, "Pablo", 6.0)
     }
 
-    task: Thread(Finish) = spawn heat(a, b)
     print("Racing!")
-    result := await task
+    result := await heat(a, b)
     match result {
         Finish.Winner(name) => print("Winner: ${name}")
         Finish.Timeout => print("Time's up")
@@ -98,5 +97,8 @@ thread meet() {
 
 thread main() {
     defer print("Finished")
-    await meet()
+    race {
+        meet()
+        countdown(60)
+    }
 }

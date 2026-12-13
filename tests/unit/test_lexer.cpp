@@ -67,6 +67,8 @@ TEST_CASE("all keyword and punctuation spellings")
         CHECK_FALSE(token.synthetic);
     }
     CHECK_FALSE(diag.has_error());
+    check_tokens(StrView::from_literal("mut spawn Thread"),
+                 {K::Ident, K::Ident, K::Ident, K::Semicolon});
     check_tokens(StrView::from_literal("_123 true2 thread_name Thread =>==!=<=&&||"),
                  {K::Ident, K::Ident, K::Ident, K::Ident, K::Arrow, K::EqEq, K::BangEq, K::LtEq,
                   K::AndAnd, K::OrOr});

@@ -20,14 +20,14 @@ struct Board {
     rounds: i32 = 0
 }
 
-proc Board.register(mut self, name: string) else ScoreError {
+proc Board.register(self: *Board, name: string) else ScoreError {
     if self.players.contains(name) {
         fail ScoreError.DuplicateName(name)
     }
     self.players[name] = &Player { name: name }
 }
 
-proc Board.record(mut self, name: string, points: i32, won: bool = false) else ScoreError {
+proc Board.record(self: *Board, name: string, points: i32, won: bool = false) else ScoreError {
     if points < 0 || points > MAX_POINTS {
         fail ScoreError.InvalidScore(points)
     }
@@ -77,7 +77,7 @@ proc Board.report(self, previous: {string: i32}) {
 }
 
 proc tournament() else ScoreError {
-    board := Board {}
+    board := &Board {}
     names := ["Alice", "Bob", "Zoë"]
     for name in names {
         board.register(name) else fail

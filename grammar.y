@@ -11,10 +11,10 @@
 %token IDENT INT FLOAT CHAR STRING
 /* Split "a${x}b${y}c" into HEAD expr MID expr TAIL. */
 %token STRING_HEAD STRING_MID STRING_TAIL
-%token KW_OPERATOR KW_PUB KW_IMPORT KW_AS KW_CONST KW_STRUCT KW_ENUM KW_PROC KW_THREAD KW_MUT
+%token KW_OPERATOR KW_PUB KW_IMPORT KW_AS KW_CONST KW_STRUCT KW_ENUM KW_PROC KW_THREAD
 %token KW_IF KW_ELSE KW_WHILE KW_FOR KW_IN KW_MATCH
 %token KW_RETURN KW_FAIL KW_YIELD KW_BREAK KW_CONTINUE KW_DEFER
-%token KW_RACE KW_JOIN KW_SPAWN KW_AWAIT
+%token KW_RACE KW_JOIN KW_AWAIT
 %token KW_TRUE KW_FALSE KW_NULL
 %token COLON_EQ ARROW PLUS_EQ MINUS_EQ STAR_EQ SLASH_EQ
 %token EQ_EQ BANG_EQ LT_EQ GT_EQ AND_AND OR_OR
@@ -201,13 +201,8 @@ result_type
 /* Sema checks the receiver name (self) and explicit pointer type. */
 method_params
     : param_list
-    | receiver
-    | receiver ',' params
-    ;
-
-receiver
-    : IDENT
-    | KW_MUT IDENT
+    | IDENT
+    | IDENT ',' params
     ;
 
 param_list
@@ -228,7 +223,6 @@ default_params
 
 param
     : IDENT ':' type
-    | KW_MUT IDENT ':' type
     ;
 
 opt_ret_type
@@ -267,7 +261,6 @@ map_entry_type
 
 base_type
     : type_name
-    | IDENT '(' opt_ret_type ')' /* Thread is the only type constructor for now. */
     | '[' type ']'
     | '{' opt_terms map_entry_type '}'
     | '*' base_type
@@ -276,17 +269,7 @@ base_type
 
 function_params
     : /* empty */
-    | function_types
-    ;
-
-function_types
-    : function_param
-    | function_types ',' function_param
-    ;
-
-function_param
-    : type
-    | KW_MUT type
+    | type_list
     ;
 
 block
@@ -329,7 +312,7 @@ typed_var_list
     ;
 
 /* Sema checks assignability, identifiers for := and suspending RHSs,
- * mut only on proc parameters, and fallibility of handled calls. */
+ * and fallibility of handled calls. */
 assign_stmt
     : target compound_assign_op expr
     | targets COLON_EQ rhs
@@ -365,9 +348,9 @@ action
 
 /* A suspension occupies the whole action or RHS, never a subexpression. */
 suspension
-    : KW_AWAIT postfix_no_brace /* thread call or typed handle, checked by sema */
-    | KW_JOIN block
-    | KW_RACE block
+    : KW_AWAIT call
+    | KW_JOIN '{' opt_terms branch_calls '}'
+    | KW_RACE '{' opt_terms branch_calls '}'
     | KW_RACE '{' opt_terms race_arms '}'
     ;
 
@@ -405,13 +388,8 @@ while_stmt
     ;
 
 for_stmt
-    : KW_FOR iteration_var KW_IN expr_no_brace block
-    | KW_FOR IDENT ',' iteration_var KW_IN expr_no_brace block
-    ;
-
-iteration_var
-    : IDENT
-    | KW_MUT IDENT
+    : KW_FOR IDENT KW_IN expr_no_brace block
+    | KW_FOR IDENT ',' IDENT KW_IN expr_no_brace block
     ;
 
 match_stmt
@@ -474,7 +452,6 @@ expr
     | '*' expr %prec UNARY
     | '&' IDENT
     | '&' type_name braced_lit
-    | KW_SPAWN call
     | postfix_expr
     ;
 
@@ -497,7 +474,6 @@ expr_no_brace
     | '-' expr_no_brace %prec UNARY
     | '*' expr_no_brace %prec UNARY
     | '&' IDENT
-    | KW_SPAWN call
     | postfix_no_brace
     ;
 
@@ -525,17 +501,7 @@ other_postfix
 
 arg_list
     : /* empty */
-    | arguments
-    ;
-
-arguments
-    : argument
-    | arguments ',' argument
-    ;
-
-argument
-    : expr
-    | KW_MUT expr
+    | expr_list
     ;
 
 expr_list
@@ -566,6 +532,11 @@ primary_no_brace
 interpolations
     : expr
     | interpolations STRING_MID expr
+    ;
+
+branch_calls
+    : call arm_sep
+    | branch_calls call arm_sep
     ;
 
 race_arms
